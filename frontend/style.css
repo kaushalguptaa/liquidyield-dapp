@@ -1244,16 +1244,104 @@ body {
   }
 
   .modal {
-    padding: var(--space-xl);
+    padding: var(--space-lg);
     width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
   }
 
   .form-row {
     flex-direction: column;
   }
 
-  .pool-table {
-    font-size: 0.8125rem;
+  /* ── Pools page: stack header and filters ── */
+  #page-pools .section-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: var(--space-md);
+  }
+
+  .pool-controls {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+
+  /* ── Hide table, show cards instead ── */
+  .pool-table-wrapper {
+    overflow-x: visible;
+  }
+
+  .pool-table thead {
+    display: none;
+  }
+
+  .pool-table,
+  .pool-table tbody,
+  .pool-table tr,
+  .pool-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .pool-table tr {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--bg-glass-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+    padding: 1rem;
+    position: relative;
+  }
+
+  .pool-table tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(139, 92, 246, 0.3);
+  }
+
+  .pool-table td {
+    padding: 0.3rem 0;
+    white-space: normal;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+  }
+
+  /* First td = pool pair — full width, no flex justify */
+  .pool-table td:first-child {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--bg-glass-border);
+  }
+
+  /* Add labels before each data cell using data-label */
+  .pool-table td:nth-child(2)::before { content: "APY"; color: var(--text-muted); font-size: 0.75rem; }
+  .pool-table td:nth-child(3)::before { content: "TVL"; color: var(--text-muted); font-size: 0.75rem; }
+  .pool-table td:nth-child(4)::before { content: "24h Vol"; color: var(--text-muted); font-size: 0.75rem; }
+  .pool-table td:nth-child(5)::before { content: "Risk"; color: var(--text-muted); font-size: 0.75rem; }
+  /* Last td = action button */
+  .pool-table td:last-child {
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--bg-glass-border);
+  }
+
+  /* All-pools table has an extra "Your Liquidity" column */
+  #all-pools-table td:nth-child(5)::before { content: "Your Liq."; color: var(--text-muted); font-size: 0.75rem; }
+  #all-pools-table td:nth-child(6)::before { content: "Risk"; color: var(--text-muted); font-size: 0.75rem; }
+  #all-pools-table td:last-child { border-top: 1px solid var(--bg-glass-border); margin-top: 0.5rem; padding-top: 0.75rem; }
+
+  .add-liq-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .position-stats {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -1270,6 +1358,129 @@ body {
     padding-left: var(--space-md);
     padding-right: var(--space-md);
     margin: 0 calc(-1 * var(--space-md));
+  }
+
+  .stat-card {
+    padding: var(--space-md);
+  }
+
+  .glass-card {
+    padding: var(--space-md);
+  }
+
+  .section-header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .modal {
+    padding: var(--space-md);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    position: fixed;
+    bottom: 0;
+    top: auto;
+    width: 100vw;
+    max-height: 85vh;
+    transform: none;
+    left: 0;
+  }
+
+  .modal-overlay {
+    align-items: flex-end;
+  }
+
+  .position-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  /* Mobile bottom nav bar */
+  .navbar-actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(6, 7, 13, 0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--bg-glass-border);
+    padding: 0.75rem 1rem;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+  }
+
+  .wallet-btn {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  /* Add padding at bottom so content isn't hidden behind fixed nav */
+  .app-container {
+    padding-bottom: 5rem;
+  }
+}
+
+/* ---------- Mobile Bottom Navigation ---------- */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    background: rgba(6, 7, 13, 0.97);
+    backdrop-filter: blur(24px);
+    border-top: 1px solid var(--bg-glass-border);
+    padding: 0.5rem 0 env(safe-area-inset-bottom, 0.5rem);
+  }
+
+  .mobile-nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0.5rem 0.25rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    transition: color var(--transition-fast);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-nav-btn.active {
+    color: var(--accent-purple-light);
+  }
+
+  .mobile-nav-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .mobile-nav-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* Hide top wallet button on mobile — wallet is in navbar */
+  .navbar-actions {
+    position: static;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  /* App container bottom padding for fixed nav */
+  .app-container {
+    padding-bottom: 5.5rem !important;
   }
 }
 

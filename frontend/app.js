@@ -158,10 +158,17 @@ function initNavigation() {
 function navigateTo(page) {
   document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-btn').forEach(l => l.classList.remove('active'));
+
   const section = document.getElementById('page-' + page);
   if (section) section.classList.add('active');
-  const navBtn = document.querySelector(`[data-page="${page}"]`);
+
+  const navBtn = document.querySelector(`.nav-link[data-page="${page}"]`);
   if (navBtn) navBtn.classList.add('active');
+
+  const mobileBtn = document.querySelector(`.mobile-nav-btn[data-page="${page}"]`);
+  if (mobileBtn) mobileBtn.classList.add('active');
+
   if (page === 'pools') renderAllPools();
   if (page === 'positions') renderPositions();
   if (page === 'dashboard') updateDashboardStats();
