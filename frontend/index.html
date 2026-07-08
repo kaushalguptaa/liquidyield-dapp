@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LiquidYield — Earn passive income by providing crypto liquidity. Real-time pool data, DeFi yields, and portfolio tracking." />
+  <title>LiquidYield — Crypto Liquidity Earn</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>💧</text></svg>" />
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-mesh">
+  <div class="bg-orb"></div>
+  <div class="bg-orb"></div>
+</div>
+
+<!-- App Container -->
+<div class="app-container">
+
+  <!-- ============ NAVBAR ============ -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="navbar-brand">
+      <div class="navbar-logo">💧</div>
+      <span class="navbar-title">LiquidYield</span>
+    </a>
+
+    <ul class="navbar-nav" id="navbar-nav">
+      <li><button class="nav-link active" data-page="dashboard">Dashboard</button></li>
+      <li><button class="nav-link" data-page="pools">Pools</button></li>
+      <li><button class="nav-link" data-page="positions">My Positions</button></li>
+      <li><button class="nav-link" data-page="earn">Earn</button></li>
+    </ul>
+
+    <div class="navbar-actions">
+      <button class="wallet-btn" id="wallet-btn" aria-label="Connect Wallet">
+        <span>Connect Wallet</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Price Ticker -->
+  <div class="price-ticker" id="price-ticker">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- ============ DASHBOARD PAGE ============ -->
+  <section class="page-section active" id="page-dashboard">
+    <div class="section-header">
+      <h1 class="section-title">Welcome back, <span class="gradient-text">Anon</span> 👋</h1>
+      <p class="section-subtitle">Your portfolio is earning while you sleep</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row" id="dashboard-stats">
+      <div class="stat-card">
+        <div class="stat-card-icon purple">💰</div>
+        <div class="stat-label">Total Value Locked</div>
+        <div class="stat-value" id="stat-tvl">$0.00</div>
+        <div class="stat-change positive" id="stat-tvl-change">↑ 0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon green">📈</div>
+        <div class="stat-label">Total Earnings</div>
+        <div class="stat-value" id="stat-earnings">$0.00</div>
+        <div class="stat-change positive" id="stat-earnings-change">↑ 0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon cyan">💎</div>
+        <div class="stat-label">Active Positions</div>
+        <div class="stat-value" id="stat-positions">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon amber">⚡</div>
+        <div class="stat-label">Avg APY</div>
+        <div class="stat-value" id="stat-avg-apy">0%</div>
+      </div>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+      <!-- Earnings Chart -->
+      <div class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title">Earnings Over Time</h2>
+          <div class="tab-bar" style="margin-bottom: 0; width: auto;">
+            <button class="tab-btn active" data-chart-range="7d">7D</button>
+            <button class="tab-btn" data-chart-range="30d">30D</button>
+            <button class="tab-btn" data-chart-range="90d">90D</button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="earnings-chart" class="chart-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="glass-card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Activity</h2>
+          <button class="btn btn-outline btn-sm">View All</button>
+        </div>
+        <div id="activity-feed">
+          <div class="empty-state" style="padding: 2rem">
+            <p class="text-muted">No activity yet. Start by adding liquidity!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Performing Pools -->
+    <div class="glass-card">
+      <div class="card-header">
+        <h2 class="card-title">🔥 Trending Pools</h2>
+        <button class="btn btn-primary btn-sm" data-page-nav="pools">Explore All →</button>
+      </div>
+      <div class="pool-table-wrapper">
+        <table class="pool-table" id="trending-pools-table">
+          <thead>
+            <tr>
+              <th>Pool</th>
+              <th>APY</th>
+              <th>TVL</th>
+              <th>24h Volume</th>
+              <th>Risk</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="trending-pools-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ POOLS PAGE ============ -->
+  <section class="page-section" id="page-pools">
+    <div class="section-header" style="display: flex; align-items: flex-start; justify-content: space-between;">
+      <div>
+        <h1 class="section-title"><span class="gradient-text">Liquidity Pools</span></h1>
+        <p class="section-subtitle">Provide liquidity to earn trading fees and rewards</p>
+      </div>
+      <div class="pool-controls" id="pool-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="stablecoin">Stablecoin</button>
+        <button class="filter-btn" data-filter="blue-chip">Blue Chip</button>
+        <button class="filter-btn" data-filter="high-yield">High Yield</button>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="pool-table-wrapper">
+        <table class="pool-table" id="all-pools-table">
+          <thead>
+            <tr>
+              <th>Pool</th>
+              <th>APY</th>
+              <th>TVL</th>
+              <th>24h Volume</th>
+              <th>Your Liquidity</th>
+              <th>Risk</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="all-pools-body">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ POSITIONS PAGE ============ -->
+  <section class="page-section" id="page-positions">
+    <div class="section-header">
+      <h1 class="section-title"><span class="gradient-text">My Positions</span></h1>
+      <p class="section-subtitle">Track and manage your active liquidity positions</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-card-icon green">💸</div>
+        <div class="stat-label">Total Deposited</div>
+        <div class="stat-value" id="pos-total-deposited">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon cyan">🎁</div>
+        <div class="stat-label">Unclaimed Rewards</div>
+        <div class="stat-value text-green" id="pos-unclaimed">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon amber">📊</div>
+        <div class="stat-label">Impermanent Loss</div>
+        <div class="stat-value text-amber" id="pos-il">$0.00</div>
+      </div>
+    </div>
+
+    <div class="positions-grid" id="positions-grid">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- ============ EARN PAGE ============ -->
+  <section class="page-section" id="page-earn">
+    <div class="section-header">
+      <h1 class="section-title"><span class="gradient-text">Earn</span></h1>
+      <p class="section-subtitle">Maximize your yield with smart liquidity strategies</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card" style="text-align: center; cursor: pointer;" onclick="document.querySelector('[data-page=pools]').click()">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🌊</div>
+        <div class="stat-label">Provide Liquidity</div>
+        <p class="text-muted" style="font-size: 0.8125rem; margin-top: 0.5rem;">Earn fees from every trade</p>
+      </div>
+      <div class="stat-card" style="text-align: center;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🥩</div>
+        <div class="stat-label">Stake LP Tokens</div>
+        <p class="text-muted" style="font-size: 0.8125rem; margin-top: 0.5rem;">Boost yield with staking rewards</p>
+      </div>
+      <div class="stat-card" style="text-align: center;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔮</div>
+        <div class="stat-label">Auto-Compound</div>
+        <p class="text-muted" style="font-size: 0.8125rem; margin-top: 0.5rem;">Reinvest earnings automatically</p>
+      </div>
+      <div class="stat-card" style="text-align: center;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🎯</div>
+        <div class="stat-label">Concentrated</div>
+        <p class="text-muted" style="font-size: 0.8125rem; margin-top: 0.5rem;">Higher returns, tighter ranges</p>
+      </div>
+    </div>
+
+    <!-- Yield Calculator -->
+    <div class="glass-card">
+      <div class="card-header">
+        <h2 class="card-title">📱 Yield Calculator</h2>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Investment Amount (USD)</label>
+          <div class="form-input-wrapper">
+            <span style="padding-left: 1rem; color: var(--text-muted);">$</span>
+            <input type="number" class="form-input" id="calc-amount" value="10000" min="0" step="100" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pool APY (%)</label>
+          <div class="form-input-wrapper">
+            <input type="number" class="form-input" id="calc-apy" value="25" min="0" step="0.1" />
+            <span class="form-input-suffix">%</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration</label>
+          <div class="form-input-wrapper">
+            <input type="number" class="form-input" id="calc-days" value="365" min="1" />
+            <span class="form-input-suffix">days</span>
+          </div>
+        </div>
+      </div>
+      <hr class="detail-divider" />
+      <div class="detail-row">
+        <span class="detail-label">Estimated Daily Earnings</span>
+        <span class="detail-value text-green" id="calc-daily">$0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Estimated Monthly Earnings</span>
+        <span class="detail-value text-green" id="calc-monthly">$0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Estimated Total Earnings</span>
+        <span class="detail-value text-green" id="calc-total">$0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Final Value</span>
+        <span class="detail-value text-purple" id="calc-final">$0.00</span>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /app-container -->
+
+<!-- ============ ADD LIQUIDITY MODAL ============ -->
+<div class="modal-overlay" id="modal-add-liquidity">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-pool-title">Add Liquidity</h2>
+      <button class="modal-close" id="modal-close-btn" aria-label="Close modal">✕</button>
+    </div>
+
+    <div id="modal-pool-info" style="margin-bottom: 1.5rem;">
+      <!-- Pool info injected by JS -->
+    </div>
+
+    <div class="form-group">
+      <div style="display: flex; justify-content: space-between;">
+        <label class="form-label" id="modal-token-a-label">Token A Amount</label>
+        <span class="form-helper" id="modal-balance-a">Balance: 0.00</span>
+      </div>
+      <div class="form-input-wrapper">
+        <input type="number" class="form-input" id="modal-amount-a" placeholder="0.00" min="0" step="0.001" />
+        <button class="form-max-btn" id="modal-max-a">MAX</button>
+        <span class="form-input-suffix" id="modal-suffix-a">ETH</span>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin: -0.5rem 0; color: var(--text-muted); font-size: 1.25rem;">+</div>
+
+    <div class="form-group">
+      <div style="display: flex; justify-content: space-between;">
+        <label class="form-label" id="modal-token-b-label">Token B Amount</label>
+        <span class="form-helper" id="modal-balance-b">Balance: 0.00</span>
+      </div>
+      <div class="form-input-wrapper">
+        <input type="number" class="form-input" id="modal-amount-b" placeholder="0.00" min="0" step="0.001" />
+        <button class="form-max-btn" id="modal-max-b">MAX</button>
+        <span class="form-input-suffix" id="modal-suffix-b">USDT</span>
+      </div>
+    </div>
+
+    <hr class="detail-divider" />
+
+    <div class="detail-row">
+      <span class="detail-label">Pool Share</span>
+      <span class="detail-value" id="modal-pool-share">~0.001%</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Estimated APY</span>
+      <span class="detail-value text-green" id="modal-est-apy">0%</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Daily Earnings (est.)</span>
+      <span class="detail-value text-green" id="modal-daily-earn">$0.00</span>
+    </div>
+
+    <button class="btn btn-success btn-lg" style="width: 100%; margin-top: 1.5rem;" id="modal-confirm-btn">
+      ⚡ Add Liquidity
+    </button>
+  </div>
+</div>
+
+<!-- ============ WITHDRAW MODAL ============ -->
+<div class="modal-overlay" id="modal-withdraw">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Withdraw Liquidity</h2>
+      <button class="modal-close" id="modal-withdraw-close" aria-label="Close modal">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Withdraw Percentage</label>
+      <div class="tab-bar">
+        <button class="tab-btn" data-withdraw-pct="25">25%</button>
+        <button class="tab-btn" data-withdraw-pct="50">50%</button>
+        <button class="tab-btn" data-withdraw-pct="75">75%</button>
+        <button class="tab-btn active" data-withdraw-pct="100">100%</button>
+      </div>
+      <div class="form-input-wrapper">
+        <input type="number" class="form-input" id="withdraw-amount-input" value="100" min="0" max="100" />
+        <span class="form-input-suffix">%</span>
+      </div>
+    </div>
+
+    <hr class="detail-divider" />
+
+    <div class="detail-row">
+      <span class="detail-label">You Will Receive</span>
+      <span class="detail-value" id="withdraw-receive">—</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Earned Rewards</span>
+      <span class="detail-value text-green" id="withdraw-rewards">$0.00</span>
+    </div>
+
+    <button class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1.5rem;" id="withdraw-confirm-btn">
+      Withdraw
+    </button>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Chart.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.11.1/ethers.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
