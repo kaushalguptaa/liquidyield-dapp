@@ -147,4 +147,4 @@ PRIVATE_KEY=your_private_key_here
 
 ---
 
-Made with ❤️ — powered by Alchemy & Hardhat
+Made with ❤️ — by kg
